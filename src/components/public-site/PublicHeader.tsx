@@ -77,7 +77,6 @@ export function PublicHeader({
         style={{
           marginLeft: navMarginLeft,
           marginRight: navMarginRight,
-          display: 'flex',
           alignItems: 'center',
           gap: '2vw',
           fontSize: '14px',
