@@ -16,12 +16,13 @@ export function createAuthAndStorageEndpoints(session: ApiSession) {
           body: JSON.stringify(data),
         })
       },
-      login: async (identifier: string, password: string) => {
+      login: async (identifier: string, password: string, rememberMe = true) => {
         const res = await session.request<any>('/auth/login', {
           method: 'POST',
           body: JSON.stringify({ identifier, password }),
         })
         if (res.data?.accessToken) {
+          session.setRememberMe(rememberMe)
           session.setAuthToken(res.data.accessToken)
           if (res.data.refreshToken) {
             session.setRefreshToken(res.data.refreshToken)
@@ -41,6 +42,26 @@ export function createAuthAndStorageEndpoints(session: ApiSession) {
       },
       getProfile: async () => {
         return session.request<any>('/auth/me')
+      },
+      forgotPassword: async (email: string) => {
+        return session.request<any>('/auth/forgot-password', {
+          method: 'POST',
+          body: JSON.stringify({ email: email.trim().toLowerCase() }),
+        })
+      },
+      resetPassword: async (data: {
+        email: string
+        code: string
+        newPassword: string
+      }) => {
+        return session.request<any>('/auth/reset-password', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: data.email.trim().toLowerCase(),
+            code: data.code.trim(),
+            newPassword: data.newPassword,
+          }),
+        })
       },
       logout: async () => {
         try {

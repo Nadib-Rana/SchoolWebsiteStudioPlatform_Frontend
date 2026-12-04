@@ -2,7 +2,6 @@
 
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
-import { useStudio } from '@/context/StudioContext'
 
 interface SignInFormProps {
   email: string
@@ -11,8 +10,11 @@ interface SignInFormProps {
   setPassword: (password: string) => void
   showPassword: boolean
   setShowPassword: (show: boolean) => void
+  rememberMe: boolean
+  setRememberMe: (remember: boolean) => void
   loading: boolean
   onSubmit: (e: React.FormEvent) => void
+  onForgotPassword: () => void
 }
 
 export function SignInForm({
@@ -22,11 +24,12 @@ export function SignInForm({
   setPassword,
   showPassword,
   setShowPassword,
+  rememberMe,
+  setRememberMe,
   loading,
   onSubmit,
+  onForgotPassword,
 }: SignInFormProps) {
-  const { notify } = useStudio()
-
   return (
     <form onSubmit={onSubmit}>
       <label>
@@ -69,14 +72,14 @@ export function SignInForm({
 
       <div className="remember">
         <label>
-          <input type="checkbox" defaultChecked /> Remember me
+          <input
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(e) => setRememberMe(e.target.checked)}
+          />{' '}
+          Remember me
         </label>
-        <button
-          type="button"
-          onClick={() =>
-            notify('Password reset OTP service is available on the backend.')
-          }
-        >
+        <button type="button" onClick={onForgotPassword}>
           Forgot password?
         </button>
       </div>

@@ -9,6 +9,8 @@ interface AdmissionDetailModalProps {
   setNewStatus: (s: string) => void
   newNotes: string
   setNewNotes: (n: string) => void
+  newInterviewDate: string
+  setNewInterviewDate: (date: string) => void
   updatingStatus: boolean
   onClose: () => void
   onSubmit: (e: React.FormEvent) => void
@@ -20,11 +22,16 @@ export function AdmissionDetailModal({
   setNewStatus,
   newNotes,
   setNewNotes,
+  newInterviewDate,
+  setNewInterviewDate,
   updatingStatus,
   onClose,
   onSubmit,
 }: AdmissionDetailModalProps) {
   if (!app) return null
+
+  const isErpManaged = app.externalSource === 'ERP' || app.externalSource === 'ERP_PENDING_SYNC'
+  const isEnrolledInErp = isErpManaged && app.status === 'CONVERTED'
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -111,6 +118,19 @@ export function AdmissionDetailModal({
           </div>
 
           {/* Status Update Form */}
+          {app.erpStatusSyncPending && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+              This status has not reached the ERP yet. Run Sync from Integrations when the ERP is available.
+              {app.erpStatusSyncError && (
+                <p className="mt-1 font-medium">{app.erpStatusSyncError}</p>
+              )}
+            </div>
+          )}
+          {isEnrolledInErp ? (
+            <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-900">
+              This application is enrolled in ERP. Enrollment status is managed by ERP and cannot be changed here.
+            </div>
+          ) : (
           <form onSubmit={onSubmit} className="space-y-4 pt-2">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
@@ -123,12 +143,25 @@ export function AdmissionDetailModal({
               >
                 <option value="SUBMITTED">SUBMITTED (Received)</option>
                 <option value="UNDER_REVIEW">UNDER REVIEW</option>
-                <option value="SHORTLISTED">SHORTLISTED</option>
                 <option value="INTERVIEW_SCHEDULED">INTERVIEW SCHEDULED</option>
-                <option value="ACCEPTED">ACCEPTED (Offer Sent)</option>
+                <option value="APPROVED">APPROVED</option>
                 <option value="REJECTED">REJECTED (Unsuccessful)</option>
-                <option value="ENROLLED">ENROLLED (Confirmed)</option>
+                {!isErpManaged && (
+                  <option value="CONVERTED">ENROLLED (Confirmed)</option>
+                )}
               </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                Interview Date
+              </label>
+              <input
+                type="datetime-local"
+                value={newInterviewDate}
+                onChange={(e) => setNewInterviewDate(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900 text-sm"
+              />
             </div>
 
             <div>
@@ -161,6 +194,7 @@ export function AdmissionDetailModal({
               </button>
             </div>
           </form>
+          )}
         </div>
       </div>
     </div>

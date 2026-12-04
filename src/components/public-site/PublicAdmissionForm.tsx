@@ -26,22 +26,6 @@ import {
   printTrackStatusSlip,
 } from './admission/admission-receipt-print'
 
-const FALLBACK_CLASSES: ErpClassOption[] = [
-  { id: 'Kindergarten', name: 'Kindergarten' },
-  { id: 'Grade 1', name: 'Grade 1' },
-  { id: 'Grade 2', name: 'Grade 2' },
-  { id: 'Grade 3', name: 'Grade 3' },
-  { id: 'Grade 4', name: 'Grade 4' },
-  { id: 'Grade 5', name: 'Grade 5' },
-  { id: 'Grade 6', name: 'Grade 6' },
-  { id: 'Grade 7', name: 'Grade 7' },
-  { id: 'Grade 8', name: 'Grade 8' },
-  { id: 'Grade 9', name: 'Grade 9' },
-  { id: 'Grade 10', name: 'Grade 10' },
-  { id: 'Grade 11', name: 'Grade 11' },
-  { id: 'Grade 12', name: 'Grade 12' },
-]
-
 interface PublicAdmissionFormProps {
   schoolSlug: string
   schoolName: string
@@ -63,7 +47,7 @@ export function PublicAdmissionForm({
 }: PublicAdmissionFormProps) {
   const [activeTab, setActiveTab] = useState<TabMode>('apply')
   const [step, setStep] = useState<Step>(1)
-  const [classes, setClasses] = useState<ErpClassOption[]>(FALLBACK_CLASSES)
+  const [classes, setClasses] = useState<ErpClassOption[]>([])
   const [isLoadingClasses, setIsLoadingClasses] = useState(true)
   const [isErpConnected, setIsErpConnected] = useState(false)
   const [feeConfig, setFeeConfig] = useState<ErpFeeConfig | null>(null)
@@ -91,8 +75,8 @@ export function PublicAdmissionForm({
     email: '',
     bloodGroup: '',
     birthRegistrationNo: '',
-    applyingForGrade: 'Grade 1',
-    appliedClassId: 'Grade 1',
+    applyingForGrade: '',
+    appliedClassId: '',
     previousSchool: '',
     fatherName: '',
     motherName: '',
@@ -124,6 +108,13 @@ export function PublicAdmissionForm({
     let active = true
     const loadAdmissionConfig = async () => {
       setIsLoadingClasses(true)
+      setClasses([])
+      setIsErpConnected(false)
+      setFormData((prev) => ({
+        ...prev,
+        appliedClassId: '',
+        applyingForGrade: '',
+      }))
       try {
         const [classesSettled, feeSettled] = await Promise.allSettled([
           api.admissions.getClasses(schoolSlug),
@@ -133,15 +124,9 @@ export function PublicAdmissionForm({
 
         if (classesSettled.status === 'fulfilled') {
           const payload = classesSettled.value?.data
-          if (payload && Array.isArray(payload.classes) && payload.classes.length > 0) {
+          if (payload && Array.isArray(payload.classes)) {
             setClasses(payload.classes)
             setIsErpConnected(Boolean(payload.erpConnected))
-            const first = payload.classes[0]
-            setFormData((prev) => ({
-              ...prev,
-              appliedClassId: first.id,
-              applyingForGrade: first.name,
-            }))
           }
         }
 
@@ -409,7 +394,8 @@ export function PublicAdmissionForm({
         !formData.lastName.trim() ||
         !formData.dateOfBirth ||
         !formData.phone.trim() ||
-        !formData.applyingForGrade
+        !formData.applyingForGrade ||
+        !formData.appliedClassId
       ) {
         setApplyError('Please fill in all required student details before proceeding.')
         return

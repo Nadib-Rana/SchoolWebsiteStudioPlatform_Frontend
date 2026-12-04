@@ -22,6 +22,7 @@ export function AdmissionsManager() {
   const [updatingStatus, setUpdatingStatus] = useState(false)
   const [newStatus, setNewStatus] = useState<string>('')
   const [newNotes, setNewNotes] = useState<string>('')
+  const [newInterviewDate, setNewInterviewDate] = useState<string>('')
   const [refreshKey, setRefreshKey] = useState(0)
   const [allowPublicAdmission, setAllowPublicAdmission] = useState<boolean>(true)
   const [togglingPortal, setTogglingPortal] = useState(false)
@@ -95,11 +96,25 @@ export function AdmissionsManager() {
     setSelectedApp(app)
     setNewStatus(app.status)
     setNewNotes(app.notes || '')
+    setNewInterviewDate(
+      app.interviewDate
+        ? new Date(app.interviewDate).toISOString().slice(0, 16)
+        : '',
+    )
   }
 
   const handleAdvanceStage = async (app: AdmissionItem, nextStage: string) => {
     try {
-      await api.admissions.updateStatus(app.id, nextStage, 'Advanced via pipeline board')
+      const res = await api.admissions.updateStatus(
+        app.id,
+        nextStage,
+        'Advanced via pipeline board',
+      )
+      if (res?.data?.erpStatusSyncPending) {
+        notify('Status saved locally; ERP sync is pending. Retry from Integrations → Sync.')
+        refreshApplications()
+        return
+      }
       notify(`Application ${app.applicationNumber} advanced to ${nextStage.replace('_', ' ')}`)
       refreshApplications()
     } catch (err: unknown) {
@@ -113,8 +128,19 @@ export function AdmissionsManager() {
     if (!selectedApp) return
     setUpdatingStatus(true)
     try {
-      await api.admissions.updateStatus(selectedApp.id, newStatus, newNotes.trim() || undefined)
-      notify(`Application ${selectedApp.applicationNumber} updated to ${newStatus}`)
+      const res = await api.admissions.updateStatus(
+        selectedApp.id,
+        newStatus,
+        newNotes.trim() || undefined,
+        newInterviewDate ? new Date(newInterviewDate).toISOString() : undefined,
+      )
+      if (res?.data?.erpStatusSyncPending) {
+        notify(
+          `Status saved locally, but ERP sync is pending: ${res.data.erpStatusSyncError || 'retry from Integrations → Sync.'}`,
+        )
+      } else {
+        notify(`Application ${selectedApp.applicationNumber} updated to ${newStatus}`)
+      }
       setSelectedApp(null)
       refreshApplications()
     } catch (err: unknown) {
@@ -214,6 +240,8 @@ export function AdmissionsManager() {
         setNewStatus={setNewStatus}
         newNotes={newNotes}
         setNewNotes={setNewNotes}
+        newInterviewDate={newInterviewDate}
+        setNewInterviewDate={setNewInterviewDate}
         updatingStatus={updatingStatus}
         onClose={() => setSelectedApp(null)}
         onSubmit={handleUpdateStatus}

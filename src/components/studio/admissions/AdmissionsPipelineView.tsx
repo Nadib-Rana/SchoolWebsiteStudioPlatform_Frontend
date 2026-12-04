@@ -12,9 +12,9 @@ interface AdmissionsPipelineViewProps {
 const PIPELINE_STAGES = [
   { key: 'SUBMITTED', title: 'New Submissions', next: 'UNDER_REVIEW', nextLabel: 'Review →', color: 'border-blue-400' },
   { key: 'UNDER_REVIEW', title: 'Under Review', next: 'INTERVIEW_SCHEDULED', nextLabel: 'Interview →', color: 'border-amber-400' },
-  { key: 'INTERVIEW_SCHEDULED', title: 'Interview / Shortlist', next: 'ACCEPTED', nextLabel: 'Accept →', color: 'border-indigo-400' },
-  { key: 'ACCEPTED', title: 'Accepted', next: 'ENROLLED', nextLabel: 'Enroll →', color: 'border-emerald-400' },
-  { key: 'ENROLLED', title: 'Enrolled', next: '', nextLabel: '', color: 'border-teal-400' },
+  { key: 'INTERVIEW_SCHEDULED', title: 'Interview Scheduled', next: 'APPROVED', nextLabel: 'Approve →', color: 'border-indigo-400' },
+  { key: 'APPROVED', title: 'Approved', next: 'CONVERTED', nextLabel: 'Enroll →', color: 'border-emerald-400' },
+  { key: 'CONVERTED', title: 'Enrolled', next: '', nextLabel: '', color: 'border-teal-400' },
 ]
 
 export function AdmissionsPipelineView({
@@ -67,7 +67,11 @@ export function AdmissionsPipelineView({
                       {app.guardianName} · {app.guardianPhone}
                     </div>
 
-                    {stage.next ? (
+                    {stage.next && !(
+                      stage.next === 'CONVERTED' &&
+                      (app.externalSource === 'ERP' ||
+                        app.externalSource === 'ERP_PENDING_SYNC')
+                    ) ? (
                       <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
                         <span className="text-[10px] text-slate-400">
                           {app.createdAt ? new Date(app.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''}

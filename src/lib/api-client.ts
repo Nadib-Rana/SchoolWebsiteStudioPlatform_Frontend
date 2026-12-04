@@ -19,6 +19,14 @@ export { API_BASE_URL, type ApiResponse }
 export class ApiClient {
   private session = new ApiSession()
 
+  public getRememberMe(): boolean {
+    return this.session.getRememberMe()
+  }
+
+  public setRememberMe(remember: boolean) {
+    this.session.setRememberMe(remember)
+  }
+
   public getAuthToken(): string | null {
     return this.session.getAuthToken()
   }

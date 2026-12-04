@@ -8,15 +8,17 @@ import { AuthAside } from './AuthAside'
 import { AuthModeSwitcher } from './AuthModeSwitcher'
 import { SignInForm } from './SignInForm'
 import { SignUpForm } from './SignUpForm'
+import { ForgotPasswordForm } from './ForgotPasswordForm'
 import { AuthFooter } from './AuthFooter'
 
 export function Login() {
   const { setView, notify, refreshSchools } = useStudio()
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login')
 
   // Login form state
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [rememberMe, setRememberMe] = useState(() => api.getRememberMe())
 
   // Register form state
   const [regFirstName, setRegFirstName] = useState('')
@@ -27,6 +29,7 @@ export function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
 
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
@@ -37,7 +40,7 @@ export function Login() {
     setLoading(true)
     setError('')
     try {
-      const res = await api.auth.login(email, password)
+      const res = await api.auth.login(email, password, rememberMe)
       notify(`Welcome back, ${res.data?.user?.firstName || 'Admin'}!`)
       await refreshSchools()
       setView('overview')
@@ -87,6 +90,25 @@ export function Login() {
   const handleModeChange = (newMode: 'login' | 'register') => {
     setMode(newMode)
     setError('')
+    setSuccessMessage('')
+  }
+
+  const handleOpenForgotPassword = () => {
+    setMode('forgot')
+    setError('')
+    setSuccessMessage('')
+  }
+
+  const handleBackToLogin = (prefillEmail?: string, successMsg?: string) => {
+    if (prefillEmail) setEmail(prefillEmail)
+    if (successMsg) {
+      setPassword('')
+      setSuccessMessage(successMsg)
+    } else {
+      setSuccessMessage('')
+    }
+    setError('')
+    setMode('login')
   }
 
   return (
@@ -99,21 +121,51 @@ export function Login() {
             <Icon name="layers" /> SchoolCanvas
           </span>
 
-          <AuthModeSwitcher mode={mode} onModeChange={handleModeChange} />
+          {mode !== 'forgot' && (
+            <AuthModeSwitcher mode={mode} onModeChange={handleModeChange} />
+          )}
 
           <small>
-            {mode === 'login' ? 'WELCOME BACK' : 'START YOUR FREE WORKSPACE'}
+            {mode === 'login'
+              ? 'WELCOME BACK'
+              : mode === 'forgot'
+                ? 'ACCOUNT RECOVERY'
+                : 'START YOUR FREE WORKSPACE'}
           </small>
           <h2>
             {mode === 'login'
               ? 'Sign in to your studio'
-              : 'Create your administrator account'}
+              : mode === 'forgot'
+                ? 'Reset your password'
+                : 'Create your administrator account'}
           </h2>
           <p>
             {mode === 'login'
               ? 'Manage your school website and keep your community connected.'
-              : 'You choose your own login password to manage your school studio.'}
+              : mode === 'forgot'
+                ? 'Enter your account email to receive a 6-digit OTP verification code.'
+                : 'You choose your own login password to manage your school studio.'}
           </p>
+
+          {successMessage && (
+            <div
+              style={{
+                background: '#f0fdf4',
+                border: '1px solid #bbf7d0',
+                color: '#166534',
+                padding: '10px 14px',
+                borderRadius: '8px',
+                fontSize: '13px',
+                marginBottom: '16px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+              }}
+            >
+              <span>✓</span>
+              <span>{successMessage}</span>
+            </div>
+          )}
 
           {error && (
             <div
@@ -143,8 +195,17 @@ export function Login() {
               setPassword={setPassword}
               showPassword={showPassword}
               setShowPassword={setShowPassword}
+              rememberMe={rememberMe}
+              setRememberMe={setRememberMe}
               loading={loading}
               onSubmit={handleLogin}
+              onForgotPassword={handleOpenForgotPassword}
+            />
+          ) : mode === 'forgot' ? (
+            <ForgotPasswordForm
+              initialEmail={email}
+              onBackToLogin={handleBackToLogin}
+              onError={setError}
             />
           ) : (
             <SignUpForm
@@ -163,7 +224,9 @@ export function Login() {
             />
           )}
 
-          <AuthFooter mode={mode} onModeChange={handleModeChange} />
+          {mode !== 'forgot' && (
+            <AuthFooter mode={mode} onModeChange={handleModeChange} />
+          )}
         </div>
       </div>
     </div>

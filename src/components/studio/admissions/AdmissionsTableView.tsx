@@ -61,8 +61,18 @@ export function AdmissionsTableView({
                         app.status,
                       )}`}
                     >
-                      {app.status.replace('_', ' ')}
+                      {app.status === 'CONVERTED'
+                        ? 'ENROLLED'
+                        : app.status.replaceAll('_', ' ')}
                     </span>
+                    {app.erpStatusSyncPending && (
+                      <span
+                        className="mt-1 block text-[10px] font-semibold text-amber-700"
+                        title={app.erpStatusSyncError || 'ERP status synchronization is pending'}
+                      >
+                        ERP sync pending
+                      </span>
+                    )}
                   </td>
                   <td className="px-6 py-4 text-xs text-slate-500">
                     {app.createdAt

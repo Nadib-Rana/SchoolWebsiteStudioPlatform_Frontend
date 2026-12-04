@@ -31,33 +31,70 @@ export interface ApiResponse<T = any> {
   }
 }
 
+const AUTH_TOKEN_KEY = 'studio_token'
+const REFRESH_TOKEN_KEY = 'studio_refresh_token'
+const REMEMBER_ME_KEY = 'studio_remember_me'
+
+export function readStoredAuthToken(): string | null {
+  if (typeof window === 'undefined') return null
+  return (
+    window.sessionStorage.getItem(AUTH_TOKEN_KEY) ||
+    window.localStorage.getItem(AUTH_TOKEN_KEY)
+  )
+}
+
 export class ApiSession {
+  /** Whether tokens should persist after the browser is closed (default: true). */
+  public getRememberMe(): boolean {
+    if (typeof window === 'undefined') return true
+    return localStorage.getItem(REMEMBER_ME_KEY) !== '0'
+  }
+
+  public setRememberMe(remember: boolean) {
+    if (typeof window === 'undefined') return
+    localStorage.setItem(REMEMBER_ME_KEY, remember ? '1' : '0')
+  }
+
+  private tokenStore(): Storage {
+    return this.getRememberMe() ? localStorage : sessionStorage
+  }
+
+  private otherTokenStore(): Storage {
+    return this.getRememberMe() ? sessionStorage : localStorage
+  }
+
+  private writeToken(key: string, token: string) {
+    if (typeof window === 'undefined') return
+    this.tokenStore().setItem(key, token)
+    this.otherTokenStore().removeItem(key)
+  }
+
   public getAuthToken(): string | null {
-    if (typeof window === 'undefined') return null
-    return localStorage.getItem('studio_token')
+    return readStoredAuthToken()
   }
 
   public setAuthToken(token: string) {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('studio_token', token)
-    }
+    this.writeToken(AUTH_TOKEN_KEY, token)
   }
 
   public getRefreshToken(): string | null {
     if (typeof window === 'undefined') return null
-    return localStorage.getItem('studio_refresh_token')
+    return (
+      sessionStorage.getItem(REFRESH_TOKEN_KEY) ||
+      localStorage.getItem(REFRESH_TOKEN_KEY)
+    )
   }
 
   public setRefreshToken(token: string) {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('studio_refresh_token', token)
-    }
+    this.writeToken(REFRESH_TOKEN_KEY, token)
   }
 
   public clearAuthToken() {
     if (typeof window !== 'undefined') {
-      localStorage.removeItem('studio_token')
-      localStorage.removeItem('studio_refresh_token')
+      localStorage.removeItem(AUTH_TOKEN_KEY)
+      localStorage.removeItem(REFRESH_TOKEN_KEY)
+      sessionStorage.removeItem(AUTH_TOKEN_KEY)
+      sessionStorage.removeItem(REFRESH_TOKEN_KEY)
       localStorage.removeItem('studio_school_id')
       localStorage.removeItem('studio_school_slug')
     }

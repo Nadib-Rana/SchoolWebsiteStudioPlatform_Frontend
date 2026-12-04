@@ -16,12 +16,13 @@ interface AdmissionsFilterBarProps {
 
 const STATUS_FILTERS = [
   'ALL',
+  'PENDING',
   'SUBMITTED',
   'UNDER_REVIEW',
   'INTERVIEW_SCHEDULED',
-  'ACCEPTED',
-  'ENROLLED',
+  'APPROVED',
   'REJECTED',
+  'CONVERTED',
 ]
 
 export function AdmissionsFilterBar({

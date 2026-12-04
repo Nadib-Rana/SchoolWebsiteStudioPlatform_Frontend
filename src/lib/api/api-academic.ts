@@ -324,12 +324,13 @@ export function createAcademicEndpoints(session: ApiSession) {
         appId: string,
         status: string,
         notes?: string,
+        interviewDate?: string,
         schoolId?: string,
       ) => {
         const id = schoolId || session.getActiveSchoolId()
         return session.request<any>(`/schools/${id}/admissions/${appId}/status`, {
           method: 'PATCH',
-          body: JSON.stringify({ status, notes }),
+          body: JSON.stringify({ status, notes, interviewDate }),
         })
       },
     },

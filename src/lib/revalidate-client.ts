@@ -1,7 +1,9 @@
+import { readStoredAuthToken } from '@/lib/api/api-session'
+
 export async function revalidatePublicSite(schoolSlug?: string | null) {
   if (typeof window === 'undefined') return
   try {
-    const token = localStorage.getItem('studio_token')
+    const token = readStoredAuthToken()
     if (!token) return
     await fetch('/api/revalidate', {
       method: 'POST',

@@ -289,17 +289,29 @@ export function AdmissionStepStudent({
               {isLoadingClasses ? (
                 <option value="">Loading available classes...</option>
               ) : (
-                classes.map((cls) => (
-                  <option key={cls.id} value={cls.id}>
-                    {cls.name}
-                    {cls.section ? ` (${cls.section})` : ''}
-                    {cls.admissionFee !== undefined
-                      ? ` — ${formatFeeCurrency(cls.admissionFee, feeConfig?.currency)}`
-                      : ''}
+                <>
+                  <option value="" disabled>
+                    {classes.length > 0
+                      ? 'Select a class / grade'
+                      : 'No classes currently available'}
                   </option>
-                ))
+                  {classes.map((cls) => (
+                    <option key={cls.id} value={cls.id}>
+                      {cls.name}
+                      {cls.section ? ` (${cls.section})` : ''}
+                      {cls.admissionFee !== undefined
+                        ? ` — ${formatFeeCurrency(cls.admissionFee, feeConfig?.currency)}`
+                        : ''}
+                    </option>
+                  ))}
+                </>
               )}
             </select>
+            {!isLoadingClasses && classes.length === 0 && (
+              <p className="mt-1.5 text-xs text-rose-600">
+                Class options are unavailable. Please contact the school before applying.
+              </p>
+            )}
             {showFeeBadge && (
               <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
                 <span>Admission Form Fee:</span>
