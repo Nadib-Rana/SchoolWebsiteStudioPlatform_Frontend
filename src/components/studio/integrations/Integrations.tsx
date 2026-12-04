@@ -340,14 +340,14 @@ export function Integrations() {
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                Webhook HMAC Secret {creds?.hasWebhookSecret ? `(${creds.webhookSecretHint || 'saved'})` : '(Optional)'}
+                Webhook HMAC Secret {creds?.hasWebhookSecret ? `(${creds.webhookSecretHint || 'saved'})` : '(Required for webhooks)'}
               </label>
               <input
                 type="password"
                 placeholder={
                   creds?.hasWebhookSecret
                     ? 'Leave blank to keep existing secret'
-                    : 'Paste ERP webhook signing secret (X-ERP-Signature)'
+                    : 'Paste ERP webhook signing secret (X-ERP-Signature or X-ERP-Signature-V2)'
                 }
                 value={webhookSecret}
                 onChange={(e) => setWebhookSecret(e.target.value)}

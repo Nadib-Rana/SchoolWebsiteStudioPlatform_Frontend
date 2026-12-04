@@ -723,8 +723,8 @@ export const HELP_GUIDES: HelpGuide[] = [
       {
         title: { en: 'Copy Webhook URL into ERP for Real-Time Status', bn: '৩. রিয়েল-টাইম স্ট্যাটাসের জন্য Webhook URL দিন' },
         detail: {
-          en: 'Copy the ERP Status Webhook URL shown here and paste it into ERP Website Integration settings (with optional HMAC Signing Secret for X-ERP-Signature verification) so ERP admission status changes update your website instantly.',
-          bn: 'এখানে থাকা ERP Status Webhook URL কপি করে ERP-র Webhook সেটিংসে দিন (চাইলে HMAC Signing Secret সহ)—তাহলে ERP থেকে স্ট্যাটাস পরিবর্তন করলেই ওয়েবসাইটে অটো আপডেট হয়ে যাবে।',
+          en: 'Copy the ERP Status Webhook URL into ERP Website Integration settings and configure the matching HMAC Signing Secret here. Signed admission status and conversion events will then update your website.',
+          bn: 'ERP Status Webhook URL টি ERP-র Website Integration সেটিংসে দিন এবং এখানে একই HMAC Signing Secret কনফিগার করুন। এরপর স্বাক্ষরিত ভর্তি স্ট্যাটাস ও কনভার্সন ইভেন্ট ওয়েবসাইটে আপডেট হবে।',
         },
       },
       {
@@ -953,4 +953,3 @@ export function normalizeSchoolRole(role?: string | null): StudioRole {
   }
   return 'OWNER'
 }
-

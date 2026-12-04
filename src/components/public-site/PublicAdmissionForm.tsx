@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon } from '@/components/common/Icon'
 import { api } from '@/lib/api-client'
 import {
@@ -97,6 +97,7 @@ export function PublicAdmissionForm({
   const [applyError, setApplyError] = useState<string | null>(null)
   const [submissionResult, setSubmissionResult] = useState<SubmissionResult | null>(null)
   const [copied, setCopied] = useState(false)
+  const applyIdempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null)
 
   const [trackAppNumber, setTrackAppNumber] = useState('')
   const [trackPhone, setTrackPhone] = useState('')
@@ -431,7 +432,7 @@ export function PublicAdmissionForm({
       const resolvedPermanent = formData.sameAsPresentAddress
         ? resolvedPresent
         : formData.permanentAddress.trim()
-      const res = await api.admissions.apply({
+      const applicationPayload = {
         schoolSlug,
         firstName: formData.firstName.trim(),
         lastName: formData.lastName.trim(),
@@ -456,7 +457,18 @@ export function PublicAdmissionForm({
         permanentAddress: resolvedPermanent || undefined,
         documentsUrl: formData.documentsUrl.trim() || undefined,
         photoUrl: formData.photoUrl || undefined,
-      })
+      }
+      const fingerprint = JSON.stringify(applicationPayload)
+      if (applyIdempotencyRef.current?.fingerprint !== fingerprint) {
+        applyIdempotencyRef.current = {
+          fingerprint,
+          key: crypto.randomUUID(),
+        }
+      }
+      const res = await api.admissions.apply(
+        applicationPayload,
+        applyIdempotencyRef.current.key,
+      )
       if (res.data) setSubmissionResult(res.data)
     } catch (err: unknown) {
       setApplyError(err instanceof Error ? err.message : 'Unable to submit admission application.')

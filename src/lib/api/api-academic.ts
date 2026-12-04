@@ -247,7 +247,7 @@ export function createAcademicEndpoints(session: ApiSession) {
         documentsUrl?: string
         documents?: Record<string, string>
         photoUrl?: string
-      }) => {
+      }, idempotencyKey: string) => {
         return session.request<{
           success: boolean
           source?: 'ERP' | 'ERP_PENDING_SYNC' | 'LOCAL'
@@ -262,6 +262,7 @@ export function createAcademicEndpoints(session: ApiSession) {
           message: string
         }>('/public/admissions/apply', {
           method: 'POST',
+          headers: { 'Idempotency-Key': idempotencyKey },
           body: JSON.stringify(data),
         })
       },

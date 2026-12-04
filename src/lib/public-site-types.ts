@@ -30,6 +30,10 @@ export interface TeacherData {
   photoUrl?: string | null
   bio?: string | null
   order?: number
+  serial?: number
+  displayOrder?: number | null
+  positionRank?: number
+  joiningDate?: string | null
   status?: string
 }
 

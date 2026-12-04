@@ -15,6 +15,8 @@ export interface AdmissionItem {
   notes?: string
   interviewDate?: string | null
   externalSource?: string
+  erpStudentId?: string | null
+  erpAdmissionNumber?: string | null
   erpStatusSyncPending?: boolean
   erpStatusSyncError?: string | null
   createdAt: string
