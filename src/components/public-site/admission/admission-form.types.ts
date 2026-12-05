@@ -18,6 +18,14 @@ export interface ErpClassOption {
   admissionFee?: number
 }
 
+export interface ManualPaymentAccount {
+  method: string
+  accountNumber: string
+  accountType?: string
+  accountName?: string
+  instructions?: string
+}
+
 export interface ErpFeeConfig {
   source?: 'ERP' | 'LOCAL'
   erpConnected?: boolean
@@ -28,6 +36,7 @@ export interface ErpFeeConfig {
   allowOnlinePayment: boolean
   allowManualPayment: boolean
   manualInstructions?: string
+  manualAccounts?: ManualPaymentAccount[]
   activeGateways: PaymentGatewayId[]
 }
 

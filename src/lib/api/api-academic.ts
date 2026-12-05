@@ -149,6 +149,13 @@ export function createAcademicEndpoints(session: ApiSession) {
           allowOnlinePayment: boolean
           allowManualPayment: boolean
           manualInstructions?: string
+          manualAccounts?: Array<{
+            method: string
+            accountNumber: string
+            accountType?: string
+            accountName?: string
+            instructions?: string
+          }>
           activeGateways: string[]
         }>(`/public/admissions/${encodeURIComponent(schoolSlug)}/fee-config`)
       },

@@ -87,12 +87,31 @@ export function AdmissionPaymentPanel({
   feeConfig,
   onPaymentComplete,
 }: AdmissionPaymentPanelProps) {
+  const manualAccounts = Array.isArray(feeConfig.manualAccounts)
+    ? feeConfig.manualAccounts.filter((a) => a?.method && a?.accountNumber)
+    : []
+
   const [activeGateway, setActiveGateway] = useState<string | null>(null)
-  const [manualMethod, setManualMethod] = useState('BKASH')
+  const [manualMethod, setManualMethod] = useState(
+    manualAccounts[0]?.method || 'BKASH',
+  )
+  const [copiedAccountKey, setCopiedAccountKey] = useState<string | null>(null)
   const [transactionId, setTransactionId] = useState('')
   const [paymentNote, setPaymentNote] = useState('')
   const [isSubmittingManual, setIsSubmittingManual] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const matchingAccounts = manualAccounts.filter(
+    (a) => a.method.toUpperCase() === manualMethod.toUpperCase(),
+  )
+  const displayedAccounts =
+    matchingAccounts.length > 0 ? matchingAccounts : manualAccounts
+
+  const handleCopyAccount = (key: string, accountNumber: string) => {
+    navigator.clipboard.writeText(accountNumber)
+    setCopiedAccountKey(key)
+    setTimeout(() => setCopiedAccountKey(null), 2000)
+  }
 
   const canPayOnline =
     feeConfig.allowOnlinePayment &&
@@ -303,9 +322,77 @@ export function AdmissionPaymentPanel({
               <h4 className="text-sm font-bold text-slate-900">
                 Manual MFS / Bank Transfer Verification
               </h4>
+
+              {displayedAccounts.length > 0 && (
+                <div className="mt-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-800">
+                      Send{' '}
+                      <strong className="text-slate-950">
+                        {formatFeeCurrency(feeAmount, currency)}
+                      </strong>{' '}
+                      to School Account:
+                    </span>
+                    <span className="text-[11px] font-mono font-semibold text-slate-500">
+                      Reference: {applicationNumber}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {displayedAccounts.map((acc, idx) => {
+                      const key = `${acc.method}-${acc.accountNumber}-${idx}`
+                      const isCopied = copiedAccountKey === key
+                      const methodLabel =
+                        MANUAL_METHODS.find((m) => m.id === acc.method)?.label ||
+                        acc.method
+                      return (
+                        <div
+                          key={key}
+                          className="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-slate-200 shadow-2xs"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-slate-900 text-white">
+                                {methodLabel}
+                              </span>
+                              {acc.accountType && (
+                                <span className="text-[11px] font-semibold text-slate-500">
+                                  {acc.accountType}
+                                </span>
+                              )}
+                            </div>
+                            <div className="font-mono font-extrabold text-sm sm:text-base text-slate-900 tracking-wide mt-1 truncate">
+                              {acc.accountNumber}
+                            </div>
+                            {acc.accountName && (
+                              <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                                {acc.accountName}
+                              </div>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyAccount(key, acc.accountNumber)}
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 shrink-0 transition"
+                          >
+                            {isCopied ? 'Copied!' : 'Copy'}
+                          </button>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
               {feeConfig.manualInstructions && (
                 <div className="mt-2 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed whitespace-pre-line">
                   {feeConfig.manualInstructions}
+                </div>
+              )}
+
+              {displayedAccounts.length === 0 && !feeConfig.manualInstructions && (
+                <div className="mt-2 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                  Please contact the school admissions office for the official bKash / Nagad / Bank account number before submitting your Transaction ID.
                 </div>
               )}
             </div>
