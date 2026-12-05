@@ -1,5 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { API_BASE_URL, type ApiSession } from './api-session'
+import {
+  compressImageFile,
+  type CompressImageOptions,
+} from '../utils/image-compress'
 
 export function createAuthAndStorageEndpoints(session: ApiSession) {
   return {
@@ -81,12 +85,15 @@ export function createAuthAndStorageEndpoints(session: ApiSession) {
     },
 
     storage: {
-      upload: async (file: File) => {
+      upload: async (file: File, compressOptions?: CompressImageOptions) => {
+        const preparedFile = await compressImageFile(file, compressOptions)
         const formData = new FormData()
-        formData.append('file', file)
+        formData.append('file', preparedFile)
         const token = session.getAuthToken()
+        const schoolId = session.getActiveSchoolId()
         const headers: Record<string, string> = {}
         if (token) headers['Authorization'] = `Bearer ${token}`
+        if (schoolId) headers['x-school-id'] = schoolId
         const res = await fetch(`${API_BASE_URL}/storage/upload`, {
           method: 'POST',
           headers,
@@ -105,7 +112,12 @@ export function createAuthAndStorageEndpoints(session: ApiSession) {
         if (!res.ok || !json.success) {
           throw new Error(json.message || 'Failed to upload file to MinIO')
         }
-        return (json.data || json) as { key: string; publicUrl: string }
+        const payload = (json.data || json) as { key: string; publicUrl: string }
+        return {
+          ...payload,
+          sizeBytes: preparedFile.size,
+          mimeType: preparedFile.type || file.type,
+        }
       },
       getPresignedUploadUrl: async (filename: string, bucket?: string) => {
         return session.request<{
